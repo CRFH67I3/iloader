@@ -203,10 +203,13 @@ async fn login(
             RemoteV3AnisetteProvider::default()?
                 .set_serial_number("0".to_string())
                 .set_storage(create_sideloading_storage(app)?)
-                // just temporary while waiting for the anisette servers to start reporting this
+                // PATCH (2026-11-24): Apple GSA edge rejects client info containing "macOS;" with
+                // HTTP 503 since 2026-11-20. The old "Mac OS X;10.12.6;16G29" identity then gets
+                // refused at the account layer with -22410/-23782. Use a current Mac OS X identity
+                // verified end-to-end in SideStore#1745 / iloader#1205.
                 .set_client_info_override(Some(AnisetteClientInfo {
                     client_info:
-                        "<MacBookPro13,3> <Mac OS X;10.12.6;16G29> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
+                        "<MacBookPro13,3> <Mac OS X;26.6;25F84> <com.apple.AuthKit/1 (com.apple.akd/1.0)>"
                             .to_string(),
                     user_agent: "akd/1.0 CFNetwork/811.5.4 Darwin/16.7.0".to_string(),
                 }))
